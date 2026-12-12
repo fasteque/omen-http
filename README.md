@@ -1,0 +1,162 @@
+# Omen
+
+Omen watches HTTP response headers and warns you before your API dependencies break.
+
+**Status:** early release (0.x). The API may still change.
+
+## Why
+
+APIs announce end of life with the `Deprecation` ([RFC 9745](https://www.rfc-editor.org/rfc/rfc9745)) and `Sunset` ([RFC 8594](https://www.rfc-editor.org/rfc/rfc8594)) headers, but almost no client looks at them. The first sign of trouble is the day the endpoint stops answering.
+
+Omen notices these headers on every response and warns you once per endpoint, without changing anything about the call. The same rule engine handles rate limits and any custom header you care about.
+
+## Install
+
+> Version 0.1.0 is not published yet. The coordinates below are the ones it will be released under; until then, build from source with `./gradlew build`.
+
+Add one artifact: `omen-okhttp` for OkHttp, Retrofit and OpenAPI-generated clients, `omen-spring` for RestClient, RestTemplate and WebClient, or `omen-core` alone to write your own adapter. Each adapter already brings in `omen-core`.
+
+Gradle (Kotlin DSL):
+
+```kotlin
+implementation("ch.fasteque.omen:omen-okhttp:0.1.0") // or omen-spring, or omen-core
+```
+
+Maven:
+
+```xml
+<dependency>
+    <groupId>ch.fasteque.omen</groupId>
+    <artifactId>omen-okhttp</artifactId> <!-- or omen-spring, omen-core -->
+    <version>0.1.0</version>
+</dependency>
+```
+
+`omen-okhttp` depends on OkHttp 5. `omen-spring` does not bring Spring with it: it uses the Spring version your application already has.
+
+## Quick start
+
+Build one `Omen` instance and register it with your client.
+
+**OkHttp**
+
+```java
+import ch.fasteque.omen.Omen;
+import ch.fasteque.omen.okhttp.OmenInterceptor;
+import ch.fasteque.omen.preset.Presets;
+import okhttp3.OkHttpClient;
+
+Omen omen = Omen.builder()
+    .preset(Presets.deprecation())
+    .preset(Presets.rateLimit())
+    .build();
+
+OkHttpClient client = new OkHttpClient.Builder()
+    .addInterceptor(new OmenInterceptor(omen))
+    .build();
+```
+
+**Spring RestClient** (the same interceptor works for `RestTemplate`)
+
+```java
+import ch.fasteque.omen.spring.OmenClientHttpRequestInterceptor;
+import org.springframework.web.client.RestClient;
+
+RestClient restClient = RestClient.builder()
+    .requestInterceptor(new OmenClientHttpRequestInterceptor(omen))
+    .build();
+```
+
+**Spring WebClient**
+
+```java
+import ch.fasteque.omen.spring.OmenExchangeFilterFunction;
+import org.springframework.web.reactive.function.client.WebClient;
+
+WebClient webClient = WebClient.builder()
+    .filter(new OmenExchangeFilterFunction(omen))
+    .build();
+```
+
+Notices are logged through `System.Logger` (logger `ch.fasteque.omen`), so they reach SLF4J or Log4j when a bridge is on the classpath. To handle them in code as well, register a listener with `.listener(notice -> ...)` on the builder (see [Custom rules](#custom-rules)).
+
+## Presets
+
+| Preset | Reads | Default behaviour |
+|---|---|---|
+| `Presets.deprecation()` | `Deprecation`, `Sunset`, `Link` | ERROR once when the sunset is within 30 days or has passed; WARN once when the API is deprecated now; INFO once when deprecation or sunset is announced for later |
+| `Presets.rateLimit()` | `RateLimit`, `RateLimit-Remaining`, `X-RateLimit-Remaining` | WARN on every response whose remaining quota is below 10 |
+
+`Deprecation` is accepted as an RFC 9745 date (`@1688169599`), an HTTP-date, or `true`. Links with `rel="successor-version"`, `rel="deprecation"` or `rel="sunset"` are added to the notice.
+
+Both presets can be tuned:
+
+```java
+Omen omen = Omen.builder()
+    .preset(Presets.deprecation().sunsetWithin(Duration.ofDays(90)))
+    .preset(Presets.rateLimit().below(50).once())
+    .build();
+```
+
+## Custom rules
+
+A rule watches one header: when a condition holds, it logs at a level. Several `when...` branches on one rule escalate: the first one that holds wins.
+
+```java
+Omen omen = Omen.builder()
+    .rule(Rule.header("X-Api-Retirement")
+        .whenDateInPast().log(Level.ERROR)
+        .whenDateWithin(Duration.ofDays(30)).log(Level.WARN)
+        .whenPresent().log(Level.INFO))
+    .listener(notice -> System.out.println(notice.ruleId() + ": " + notice.message()))
+    .build();
+```
+
+Conditions: `whenPresent()`, `whenEquals(String)`, `whenMatches(regex)`, `whenDateWithin(Duration)`, `whenDateInPast()`, `whenBelow(long)`. Each branch warns `once()` per endpoint by default; add `.always()` to warn on every response. Header names are matched case-insensitively.
+
+## Strict mode for tests
+
+In strict mode, a response that produces a WARN or ERROR notice fails the call instead of only logging. Turn it on in integration tests or CI so a deprecated API breaks the build, not production. Use `strict(Level.INFO)` to fail on INFO notices too.
+
+```java
+@Test
+void callsNoDeprecatedApi() throws IOException {
+    Omen omen = Omen.builder()
+        .preset(Presets.deprecation())
+        .strict()
+        .build();
+    OkHttpClient client = new OkHttpClient.Builder()
+        .addInterceptor(new OmenInterceptor(omen))
+        .build();
+
+    // Throws OmenStrictModeIOException if the API is deprecated now or its sunset is near.
+    try (Response response = client.newCall(new Request.Builder().url(apiUrl).build()).execute()) {
+        assertEquals(200, response.code());
+    }
+}
+```
+
+How the failure surfaces:
+
+- OkHttp: `OmenStrictModeIOException`, an `IOException`, so sync and async calls fail through OkHttp's normal path.
+- RestClient and RestTemplate: `OmenStrictModeException`, thrown as-is (not wrapped in a `RestClientException`).
+- WebClient: the response `Mono` fails with `OmenStrictModeException`.
+
+Every exception carries the notices that caused it (`notices()`).
+
+## Guarantees
+
+- **Read-only.** Outside strict mode, Omen never changes the request, the response or the outcome of a call. It does not read the response body. A failure inside Omen is logged and ignored.
+- **Warns once.** A notice is emitted once per rule, level and endpoint (`GET api.example.com/v1/users/{id}`, with numeric and UUID path segments collapsed), so logs stay quiet. A higher level, such as a sunset coming close, is still reported.
+- **Malformed headers never throw.** An unparseable value is ignored, in every mode.
+- **Small.** `omen-core` has zero runtime dependencies.
+
+## Requirements
+
+- Java 17 or newer.
+- `omen-okhttp`: OkHttp 5.
+- `omen-spring`: Spring Framework 7. `RestClient` and `RestTemplate` need only `spring-web`; `WebClient` also needs `spring-webflux`.
+
+## License
+
+[Apache License 2.0](LICENSE)
