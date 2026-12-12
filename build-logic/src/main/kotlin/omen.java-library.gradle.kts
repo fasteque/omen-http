@@ -29,8 +29,16 @@ tasks.withType<Javadoc>().configureEach {
     exclude("**/internal/**")
 }
 
+// Tests run on the compile toolchain (JDK 25) unless -Pomen.testJavaVersion=<n> picks another JDK, as CI does to
+// check the Java 17 bytecode on older runtimes.
+val testJavaVersion = providers.gradleProperty("omen.testJavaVersion")
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    if (testJavaVersion.isPresent) {
+        javaLauncher = javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(testJavaVersion.get())
+        }
+    }
 }
 
 val licenseFile = rootProject.layout.projectDirectory.file("LICENSE")
