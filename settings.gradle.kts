@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 rootProject.name = "omen-http"
 
 include("omen-core")
+include("omen-okhttp")

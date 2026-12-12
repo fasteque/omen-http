@@ -1,0 +1,52 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: Multi-module build
+The repository SHALL be a Gradle (Kotlin DSL) multi-module build in which each published artifact is its own subproject sharing one set of build conventions. The library subprojects SHALL be `omen-core` and `omen-okhttp`.
+
+#### Scenario: Building from a clean checkout
+- **WHEN** a developer runs `./gradlew build` in a clean checkout with no JDK 25 installed
+- **THEN** the build provisions the required toolchain, compiles `omen-core` and `omen-okhttp`, runs their tests and succeeds
+
+#### Scenario: Adding a later module
+- **WHEN** a new adapter subproject applies the shared library convention
+- **THEN** it inherits the same group, version, Java level, test setup and license metadata without repeating them
+
+### Requirement: Java 17 compatibility
+Every published module SHALL produce class files that run on Java 17 and SHALL compile only against the Java 17 platform API, even though the build uses a newer JDK.
+
+#### Scenario: Class file version
+- **WHEN** the compiled classes of `omen-core` and `omen-okhttp` are inspected
+- **THEN** their class file major version is 61 (Java 17)
+
+#### Scenario: Newer API usage is rejected
+- **WHEN** source code in a published module references an API introduced after Java 17
+- **THEN** compilation fails
+
+### Requirement: Coordinates and module name
+`omen-core` SHALL use Maven coordinates `ch.fasteque.omen:omen-core`, Java base package `ch.fasteque.omen`, and SHALL be a named JPMS module `ch.fasteque.omen` that exports only its public API packages. `omen-okhttp` SHALL use Maven coordinates `ch.fasteque.omen:omen-okhttp`, Java package `ch.fasteque.omen.okhttp`, and SHALL be a named JPMS module `ch.fasteque.omen.okhttp`.
+
+#### Scenario: Internal packages are hidden
+- **WHEN** a modular consumer requires `ch.fasteque.omen` and tries to use a class from an internal package
+- **THEN** compilation of the consumer fails because the package is not exported
+
+#### Scenario: Adapter module resolves
+- **WHEN** a modular consumer requires `ch.fasteque.omen.okhttp`
+- **THEN** it can use the adapter and the `ch.fasteque.omen` API without requiring `ch.fasteque.omen` separately
+
+### Requirement: Apache 2.0 license
+The repository and every built jar SHALL carry the Apache License 2.0.
+
+#### Scenario: License shipped in jar
+- **WHEN** the `omen-core` or `omen-okhttp` jar is opened
+- **THEN** it contains the Apache 2.0 license text under `META-INF/`
+
+## ADDED Requirements
+
+### Requirement: OkHttp adapter dependencies
+`omen-okhttp` SHALL declare exactly two direct runtime dependencies, `omen-core` and OkHttp, both exposed to consumers' compile classpath. Test-only libraries SHALL NOT appear in its published dependencies.
+
+#### Scenario: Published dependency list
+- **WHEN** the direct runtime dependencies of `omen-okhttp` are listed
+- **THEN** they are exactly `ch.fasteque.omen:omen-core` and `com.squareup.okhttp3:okhttp`
