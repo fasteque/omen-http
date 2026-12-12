@@ -1,5 +1,7 @@
 # Omen
 
+[![Build](https://github.com/fasteque/omen-http/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/fasteque/omen-http/actions/workflows/build.yml)
+
 Omen watches HTTP response headers and warns you before your API dependencies break.
 
 **Status:** early release (0.x). The API may still change.
