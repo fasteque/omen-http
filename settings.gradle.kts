@@ -17,3 +17,4 @@ rootProject.name = "omen-http"
 
 include("omen-core")
 include("omen-okhttp")
+include("omen-spring")

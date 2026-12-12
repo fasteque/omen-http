@@ -2,6 +2,8 @@
 junit = "6.0.0"
 assertj = "3.27.7"
 okhttp = "5.5.1"
+spring = "7.1.0"
+hamcrest = "3.0"
 
 [libraries]
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
@@ -11,3 +13,7 @@ assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 mockwebserver3 = { module = "com.squareup.okhttp3:mockwebserver3", version.ref = "okhttp" }
 mockwebserver3-junit5 = { module = "com.squareup.okhttp3:mockwebserver3-junit5", version.ref = "okhttp" }
+spring-web = { module = "org.springframework:spring-web", version.ref = "spring" }
+spring-webflux = { module = "org.springframework:spring-webflux", version.ref = "spring" }
+spring-test = { module = "org.springframework:spring-test", version.ref = "spring" }
+hamcrest = { module = "org.hamcrest:hamcrest", version.ref = "hamcrest" }
