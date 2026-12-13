@@ -41,6 +41,9 @@ public class OmenProperties implements Validator {
     /** Custom header rules, keyed by rule id. */
     private Map<String, Rule> rules = new LinkedHashMap<>();
 
+    /** Micrometer metrics: the omen.matches counter, when Micrometer and a MeterRegistry bean are present. */
+    private final Metrics metrics = new Metrics();
+
     /** Creates properties with every default value. */
     public OmenProperties() {
     }
@@ -106,6 +109,15 @@ public class OmenProperties implements Validator {
      */
     public RateLimit getRateLimit() {
         return rateLimit;
+    }
+
+    /**
+     * Returns the Micrometer metrics settings.
+     *
+     * @return the metrics settings
+     */
+    public Metrics getMetrics() {
+        return metrics;
     }
 
     /**
@@ -250,6 +262,62 @@ public class OmenProperties implements Validator {
          */
         public void setMinimumLevel(Level minimumLevel) {
             this.minimumLevel = minimumLevel;
+        }
+    }
+
+    /** Micrometer metrics settings. */
+    public static class Metrics {
+
+        /**
+         * Whether to record the omen.matches counter when Micrometer and a MeterRegistry bean are present. It counts
+         * every rule match, including repeats that once keeps out of the logs.
+         */
+        private boolean enabled = true;
+
+        /**
+         * Whether to tag the counter with the normalized endpoint, for example "GET api.example.com/v1/users/{id}".
+         * Each endpoint becomes its own series.
+         */
+        private boolean endpointTag = false;
+
+        /** Creates metrics settings with every default value. */
+        public Metrics() {
+        }
+
+        /**
+         * Returns whether metrics are recorded.
+         *
+         * @return whether metrics are recorded
+         */
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        /**
+         * Sets whether metrics are recorded.
+         *
+         * @param enabled whether metrics are recorded
+         */
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        /**
+         * Returns whether the counter carries the endpoint tag.
+         *
+         * @return whether the counter carries the endpoint tag
+         */
+        public boolean isEndpointTag() {
+            return endpointTag;
+        }
+
+        /**
+         * Sets whether the counter carries the endpoint tag.
+         *
+         * @param endpointTag whether the counter carries the endpoint tag
+         */
+        public void setEndpointTag(boolean endpointTag) {
+            this.endpointTag = endpointTag;
         }
     }
 

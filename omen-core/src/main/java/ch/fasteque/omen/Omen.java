@@ -43,6 +43,7 @@ public final class Omen {
 
     private final List<Rule> rules;
     private final List<NoticeListener> listeners;
+    private final List<MatchListener> matchListeners;
     private final Clock clock;
     private final EndpointKeyFunction keyFunction;
     private final boolean logging;
@@ -55,6 +56,7 @@ public final class Omen {
     private Omen(Builder b, List<Rule> rules) {
         this.rules = rules;
         this.listeners = List.copyOf(b.listeners);
+        this.matchListeners = List.copyOf(b.matchListeners);
         this.clock = b.clock;
         this.keyFunction = b.keyFunction;
         this.logging = b.logging;
@@ -78,9 +80,10 @@ public final class Omen {
     }
 
     /**
-     * Applies every rule to a response, in registration order, and returns the notices emitted. Each emitted notice is
-     * logged (unless logging is off) and delivered to the instance listeners, then to the rule's own listeners.
-     * Repeats of {@code once} branches are suppressed entirely.
+     * Applies every rule to a response, in registration order, and returns the notices emitted. Every match is first
+     * delivered to the match listeners. Each emitted notice is then logged (unless logging is off) and delivered to the
+     * instance listeners, then to the rule's own listeners. Repeats of {@code once} branches are suppressed from the
+     * logs, the notice listeners and the result; match listeners still receive them.
      *
      * @param response the response
      * @return the emitted notices, in rule order; empty if nothing matched
@@ -103,6 +106,7 @@ public final class Omen {
                 Match m = match.get();
                 Notice notice = new Notice(rule.id(), m.level(), m.header(), m.values(), response.method(),
                         response.uri(), response.status(), key, now, m.message(), m.attributes());
+                notifyMatchListeners(rule, notice);
                 boolean fails = strict && m.level().isAtLeast(strictMinimum);
                 if (!fails && m.once() && !seen.firstTime(rule.id() + '|' + m.level() + '|' + key)) {
                     continue;
@@ -137,6 +141,20 @@ public final class Omen {
                         "omen: endpoint key function failed; using the default key function", e);
             }
             return EndpointKeyFunction.defaultFunction().key(response.method(), response.uri());
+        }
+    }
+
+    private void notifyMatchListeners(Rule rule, Notice notice) {
+        for (MatchListener listener : matchListeners) {
+            try {
+                listener.onMatch(notice);
+            } catch (RuntimeException e) {
+                if (diagnostics.firstTime("match-listener-failure|" + System.identityHashCode(listener) + '|'
+                        + rule.id())) {
+                    log.log(System.Logger.Level.WARNING,
+                            "omen: match listener " + listener + " failed on a match of rule " + rule.id(), e);
+                }
+            }
         }
     }
 
@@ -179,6 +197,7 @@ public final class Omen {
     public static final class Builder {
         private final List<RuleSource> sources = new ArrayList<>();
         private final List<NoticeListener> listeners = new ArrayList<>();
+        private final List<MatchListener> matchListeners = new ArrayList<>();
         private Clock clock = Clock.systemUTC();
         private EndpointKeyFunction keyFunction = EndpointKeyFunction.defaultFunction();
         private int maxDedupKeys = DEFAULT_MAX_DEDUP_KEYS;
@@ -219,6 +238,18 @@ public final class Omen {
          */
         public Builder listener(NoticeListener listener) {
             listeners.add(Objects.requireNonNull(listener, "listener"));
+            return this;
+        }
+
+        /**
+         * Adds a match listener that receives every rule match, including repeats that {@code once} suppresses, before
+         * the {@code once} check, logging and notice listeners. Use it for counting, for example metrics.
+         *
+         * @param listener the match listener
+         * @return this builder
+         */
+        public Builder matchListener(MatchListener listener) {
+            matchListeners.add(Objects.requireNonNull(listener, "listener"));
             return this;
         }
 

@@ -80,7 +80,7 @@ WebClient webClient = WebClient.builder()
     .build();
 ```
 
-Notices are logged through `System.Logger` (logger `ch.fasteque.omen`), so they reach SLF4J or Log4j when a bridge is on the classpath. To handle them in code as well, register a listener with `.listener(notice -> ...)` on the builder (see [Custom rules](#custom-rules)).
+Notices are logged through `System.Logger` (logger `ch.fasteque.omen`), so they reach SLF4J or Log4j when a bridge is on the classpath. To handle them in code as well, register a listener with `.listener(notice -> ...)` on the builder (see [Custom rules](#custom-rules)). To count every match, repeats included, use `.matchListener(...)` (see [Metrics](#metrics)).
 
 For a runnable example, see [omen-demo](https://github.com/fasteque/omen-demo).
 
@@ -116,10 +116,42 @@ A branch sets one condition (`present`, `equals`, `matches`, `date-within`, `dat
 
 `matches` is a full match on the header value, like `whenMatches` (see [Custom rules](#custom-rules)).
 
-- `NoticeListener` beans receive every notice, in `@Order` order.
+- `NoticeListener` beans receive every notice, in `@Order` order. `MatchListener` beans receive every match, including repeats (see [Metrics](#metrics)).
+- **Metrics turn on automatically** when your application has a Micrometer `MeterRegistry` bean, as any application with Spring Boot Actuator does: the `omen.matches` counter appears with no configuration. Set `omen.metrics.enabled=false` to opt out.
 - To configure Omen in code instead, define your own `Omen` bean. The starter then uses it as-is and ignores the `omen.*` properties. With several `Omen` beans, mark one `@Primary`.
 - `omen.enabled=false` switches the starter off.
 - Only clients built from Spring Boot's builders are covered. For OkHttp, register `new OmenInterceptor(omen)` with the `Omen` bean yourself. For Spring clients built another way, register the adapters from [Quick start](#quick-start). If you already register Omen's adapters on Spring Boot's builders by hand, remove that code when you add the starter, or each response is evaluated twice.
+
+## Metrics
+
+> New in 0.3.0, not released yet.
+
+`omen-micrometer` counts every rule match in Micrometer, so you can graph and alert on how often your application still calls a deprecated or rate-limited API. It does not bring Micrometer with it: it uses the version your application already has.
+
+```kotlin
+implementation("ch.fasteque.omen:omen-micrometer:0.3.0")
+```
+
+```java
+Omen omen = Omen.builder()
+    .preset(Presets.deprecation())
+    .matchListener(new OmenMetrics(meterRegistry))
+    .build();
+```
+
+The counter `omen.matches` goes up by one for every rule that matches a response, including the repeats that `once` keeps out of the logs. A deprecated endpoint is logged once, but the counter shows every call to it.
+
+| Tag | Value |
+|---|---|
+| `rule` | the rule id, such as `deprecation` |
+| `level` | `debug`, `info`, `warn` or `error` |
+| `host` | the request host, or `none` |
+
+The request path is not a tag by default, because every endpoint would become its own series. To add it, use `OmenMetrics.builder(meterRegistry).endpointTag(true).build()`: the `endpoint` tag holds the normalized endpoint, such as `GET api.example.com/v1/users/{id}`. If you call many hosts or endpoints, limit the series with a Micrometer `MeterFilter`, for example `MeterFilter.maximumAllowableTags`.
+
+**Spring Boot:** the starter includes `omen-micrometer`. When your application has a `MeterRegistry` bean, metrics turn on automatically with no configuration; set `omen.metrics.enabled=false` to opt out, or `omen.metrics.endpoint-tag=true` to add the endpoint tag. If you define your own `Omen` bean, inject the `OmenMetrics` bean and add it with `.matchListener(omenMetrics)`.
+
+To count matches in code without Micrometer, register any `MatchListener` with `.matchListener(notice -> ...)`.
 
 ## Presets
 
@@ -202,6 +234,7 @@ Every exception carries the notices that caused it (`notices()`).
 - `omen-okhttp`: OkHttp 5.
 - `omen-spring`: Spring Framework 7. `RestClient` and `RestTemplate` need only `spring-web`; `WebClient` also needs `spring-webflux`.
 - `omen-spring-boot-starter`: Spring Boot 4.
+- `omen-micrometer`: Micrometer 1.x, tested against 1.18.
 
 ## License
 

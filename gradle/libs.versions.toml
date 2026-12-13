@@ -6,6 +6,7 @@ spring = "7.1.0"
 hamcrest = "3.0"
 spring-boot = "4.2.0"
 snakeyaml = "2.7"
+micrometer = "1.18.0"
 
 [libraries]
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
@@ -27,3 +28,5 @@ spring-boot-autoconfigure-processor = { module = "org.springframework.boot:sprin
 spring-boot-test = { module = "org.springframework.boot:spring-boot-test", version.ref = "spring-boot" }
 spring-boot-configuration-metadata = { module = "org.springframework.boot:spring-boot-configuration-metadata", version.ref = "spring-boot" }
 snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
+micrometer-core = { module = "io.micrometer:micrometer-core", version.ref = "micrometer" }
+spring-boot-micrometer-metrics = { module = "org.springframework.boot:spring-boot-micrometer-metrics", version.ref = "spring-boot" }

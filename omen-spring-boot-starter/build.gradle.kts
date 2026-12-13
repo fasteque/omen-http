@@ -6,6 +6,7 @@ description = "Omen Spring Boot starter: configures Omen from omen.* properties 
 
 dependencies {
     api(project(":omen-spring"))
+    api(project(":omen-micrometer"))
 
     // Optional: the application's own Spring Boot 4 decides the Boot and Spring Framework versions.
     compileOnly(libs.spring.boot.autoconfigure)
@@ -13,6 +14,7 @@ dependencies {
     compileOnly(libs.spring.boot.webclient)
     compileOnly(libs.spring.web)
     compileOnly(libs.spring.webflux)
+    compileOnly(libs.micrometer.core)
 
     annotationProcessor(libs.spring.boot.configuration.processor)
     annotationProcessor(libs.spring.boot.autoconfigure.processor)
@@ -28,6 +30,8 @@ dependencies {
     testImplementation(libs.spring.web)
     testImplementation(libs.spring.webflux)
     testImplementation(libs.mockwebserver3)
+    testImplementation(libs.micrometer.core)
+    testImplementation(libs.spring.boot.micrometer.metrics)
     testRuntimeOnly(libs.snakeyaml) // README example test: YAML property source
     testRuntimeOnly(libs.junit.platform.launcher)
 }
@@ -38,11 +42,12 @@ tasks.jar {
     }
 }
 
-// The starter must publish omen-spring (and, through it, omen-core) only: Spring Boot comes from the application.
+// The starter must publish omen-spring and omen-micrometer (and, through them, omen-core) only: Spring Boot and
+// Micrometer come from the application.
 val verifyRuntimeDependencies = tasks.register("verifyRuntimeDependencies") {
     group = "verification"
-    description = "Fails if the starter resolves any runtime dependency other than omen-spring and omen-core."
-    val allowed = setOf(":omen-spring", ":omen-core")
+    description = "Fails if the starter resolves any runtime dependency other than omen-spring, omen-micrometer and omen-core."
+    val allowed = setOf(":omen-spring", ":omen-micrometer", ":omen-core")
     val runtimeComponents = configurations.runtimeClasspath.map { cfg ->
         cfg.incoming.resolutionResult.allComponents
             .map { it.id }
@@ -52,7 +57,7 @@ val verifyRuntimeDependencies = tasks.register("verifyRuntimeDependencies") {
     inputs.property("runtimeComponents", runtimeComponents)
     doLast {
         val unexpected = runtimeComponents.get().filterNot { it in allowed }
-        check(unexpected.isEmpty()) { "omen-spring-boot-starter may only depend on omen-spring and omen-core, found: $unexpected" }
+        check(unexpected.isEmpty()) { "omen-spring-boot-starter may only depend on omen-spring, omen-micrometer and omen-core, found: $unexpected" }
     }
 }
 

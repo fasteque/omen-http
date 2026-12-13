@@ -35,7 +35,7 @@ class ConfigurationMetadataTest {
                 "omen.strict.enabled", "omen.strict.minimum-level",
                 "omen.deprecation.enabled", "omen.deprecation.sunset-within", "omen.deprecation.sunset-once",
                 "omen.rate-limit.enabled", "omen.rate-limit.below", "omen.rate-limit.level", "omen.rate-limit.once",
-                "omen.rules");
+                "omen.rules", "omen.metrics.enabled", "omen.metrics.endpoint-tag");
         assertThat(properties.values()).allSatisfy(p -> assertThat(p.getDescription()).as(p.getId()).isNotBlank());
     }
 
@@ -56,5 +56,12 @@ class ConfigurationMetadataTest {
         assertThat(properties.get("omen.deprecation.enabled").getDefaultValue()).isEqualTo(true);
         assertThat(properties.get("omen.deprecation.sunset-within").getDefaultValue()).isEqualTo("30d");
         assertThat(properties.get("omen.enabled").getDefaultValue()).isEqualTo(true);
+    }
+
+    @Test
+    void metricsDefaultsDocumented() {
+        assertThat(properties.get("omen.metrics.enabled").getDefaultValue()).isEqualTo(true);
+        assertThat(properties.get("omen.metrics.endpoint-tag").getDefaultValue()).isEqualTo(false);
+        assertThat(properties.get("omen.metrics.enabled").getDescription()).contains("omen.matches");
     }
 }

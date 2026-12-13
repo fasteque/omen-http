@@ -1,1 +1,2 @@
 ch.fasteque.omen.spring.boot.OmenAutoConfiguration
+ch.fasteque.omen.spring.boot.OmenMetricsAutoConfiguration

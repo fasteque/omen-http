@@ -1,5 +1,6 @@
 package ch.fasteque.omen.spring.boot;
 
+import ch.fasteque.omen.MatchListener;
 import ch.fasteque.omen.NoticeListener;
 import ch.fasteque.omen.Omen;
 import ch.fasteque.omen.Rule;
@@ -15,7 +16,8 @@ final class OmenFactory {
     private OmenFactory() {
     }
 
-    static Omen create(OmenProperties properties, Stream<NoticeListener> listeners) {
+    static Omen create(OmenProperties properties, Stream<NoticeListener> listeners,
+            Stream<MatchListener> matchListeners) {
         Omen.Builder builder = Omen.builder().logging(properties.isLogging());
 
         OmenProperties.Deprecation deprecation = properties.getDeprecation();
@@ -41,6 +43,7 @@ final class OmenFactory {
             builder.strict(properties.getStrict().getMinimumLevel());
         }
         listeners.forEach(builder::listener);
+        matchListeners.forEach(builder::matchListener);
         return builder.build();
     }
 

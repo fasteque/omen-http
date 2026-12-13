@@ -1,5 +1,6 @@
 package ch.fasteque.omen.spring.boot;
 
+import ch.fasteque.omen.MatchListener;
 import ch.fasteque.omen.NoticeListener;
 import ch.fasteque.omen.Omen;
 import ch.fasteque.omen.spring.OmenClientHttpRequestInterceptor;
@@ -22,7 +23,8 @@ import org.springframework.web.reactive.function.client.WebClient;
  * its own, registered on every client built from Spring Boot's {@code RestClient.Builder}, {@code RestTemplateBuilder}
  * and {@code WebClient.Builder}.
  *
- * <p>Every {@link NoticeListener} bean is added to the auto-configured instance, in bean order. Setting
+ * <p>Every {@link NoticeListener} and {@link MatchListener} bean is added to the auto-configured instance, in bean
+ * order. Setting
  * {@code omen.enabled=false} turns the whole auto-configuration off.
  */
 @AutoConfiguration
@@ -36,8 +38,9 @@ public final class OmenAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    Omen omen(OmenProperties properties, ObjectProvider<NoticeListener> listeners) {
-        return OmenFactory.create(properties, listeners.orderedStream());
+    Omen omen(OmenProperties properties, ObjectProvider<NoticeListener> listeners,
+            ObjectProvider<MatchListener> matchListeners) {
+        return OmenFactory.create(properties, listeners.orderedStream(), matchListeners.orderedStream());
     }
 
     // The customizers resolve Omen when a builder is customized, not through a bean condition: member classes are
