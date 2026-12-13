@@ -14,8 +14,6 @@ Omen notices these headers on every response and warns you once per endpoint, wi
 
 ## Install
 
-> Version 0.1.0 is not published yet. The coordinates below are the ones it will be released under; until then, build from source with `./gradlew build`.
-
 Add one artifact: `omen-okhttp` for OkHttp, Retrofit and OpenAPI-generated clients, `omen-spring` for RestClient, RestTemplate and WebClient, or `omen-core` alone to write your own adapter. Each adapter already brings in `omen-core`.
 
 Gradle (Kotlin DSL):
