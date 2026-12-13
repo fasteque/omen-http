@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines how the Omen project is built and what a consumer of the published artifacts (`omen-core`, `omen-okhttp` and `omen-spring`) can rely on: bytecode level, dependencies, coordinates, module names and licensing. `omen-core` has zero runtime dependencies; adapter modules depend only on `omen-core` and the HTTP client they integrate with.
+Defines how the Omen project is built and what a consumer of the published artifacts (`omen-core`, `omen-okhttp`, `omen-spring` and `omen-spring-boot-starter`) can rely on: bytecode level, dependencies, coordinates, module names and licensing. `omen-core` has zero runtime dependencies; adapter modules depend only on `omen-core` and the HTTP client they integrate with; the Spring Boot starter depends only on `omen-spring`, with Spring Boot supplied by the application.
 
 ## Requirements
 

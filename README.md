@@ -153,7 +153,11 @@ Omen omen = Omen.builder()
     .build();
 ```
 
-Conditions: `whenPresent()`, `whenEquals(String)`, `whenMatches(regex)`, `whenDateWithin(Duration)`, `whenDateInPast()`, `whenBelow(long)`. Each branch warns `once()` per endpoint by default; add `.always()` to warn on every response. Header names are matched case-insensitively.
+Conditions: `whenPresent()`, `whenEquals(String)`, `whenMatches(regex)`, `whenDateWithin(Duration)`, `whenDateInPast()`, `whenBelow(long)`.
+
+`whenMatches` is a full match: the whole header value, trimmed, must match the pattern. `whenMatches("v1\\..*")` matches `v1.2` but not `api-v1.2`; to match anywhere in the value, use `whenMatches(".*v1\\..*")`.
+
+Each branch warns `once()` per endpoint by default; add `.always()` to warn on every response. Header names are matched case-insensitively.
 
 ## Strict mode for tests
 
