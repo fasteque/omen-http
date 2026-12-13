@@ -80,6 +80,8 @@ WebClient webClient = WebClient.builder()
 
 Notices are logged through `System.Logger` (logger `ch.fasteque.omen`), so they reach SLF4J or Log4j when a bridge is on the classpath. To handle them in code as well, register a listener with `.listener(notice -> ...)` on the builder (see [Custom rules](#custom-rules)).
 
+For a runnable example, see [omen-demo](https://github.com/fasteque/omen-demo).
+
 ## Presets
 
 | Preset | Reads | Default behaviour |
