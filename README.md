@@ -19,7 +19,7 @@ Add one artifact: `omen-okhttp` for OkHttp, Retrofit and OpenAPI-generated clien
 Gradle (Kotlin DSL):
 
 ```kotlin
-implementation("ch.fasteque.omen:omen-okhttp:0.1.0") // or omen-spring, or omen-core
+implementation("ch.fasteque.omen:omen-okhttp:0.2.0") // or omen-spring, or omen-core
 ```
 
 Maven:
@@ -28,7 +28,7 @@ Maven:
 <dependency>
     <groupId>ch.fasteque.omen</groupId>
     <artifactId>omen-okhttp</artifactId> <!-- or omen-spring, omen-core -->
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
@@ -85,8 +85,6 @@ Notices are logged through `System.Logger` (logger `ch.fasteque.omen`), so they 
 For a runnable example, see [omen-demo](https://github.com/fasteque/omen-demo).
 
 ## Spring Boot
-
-> `omen-spring-boot-starter` is new in 0.2.0, which is not released yet. Until then, build from source.
 
 ```kotlin
 implementation("ch.fasteque.omen:omen-spring-boot-starter:0.2.0")
