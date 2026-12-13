@@ -89,13 +89,18 @@ class StrictModeTest {
 
     // --- Strict-mode failure in asynchronous calls
 
-    /** Enqueues one call on a dispatcher whose threads record uncaught exceptions; returns those exceptions. */
+    /**
+     * Enqueues one call on a dispatcher whose threads record uncaught exceptions; returns those exceptions once every
+     * dispatcher thread has died, so an exception thrown after the callback ran is never missed.
+     */
     private List<Throwable> enqueueRecordingUncaught(Interceptor interceptor, CompletableFuture<Response> result)
             throws InterruptedException {
         List<Throwable> uncaught = new CopyOnWriteArrayList<>();
+        List<Thread> threads = new CopyOnWriteArrayList<>();
         ExecutorService executor = Executors.newCachedThreadPool(runnable -> {
             Thread thread = new Thread(runnable, "okhttp-test-dispatcher");
             thread.setUncaughtExceptionHandler((t, e) -> uncaught.add(e));
+            threads.add(thread);
             return thread;
         });
         OkHttpClient client = new OkHttpClient.Builder()
@@ -123,6 +128,13 @@ class StrictModeTest {
         }
         executor.shutdown();
         assertThat(executor.awaitTermination(10, TimeUnit.SECONDS)).isTrue();
+        // OkHttp calls onFailure before rethrowing a RuntimeException, and awaitTermination can return before the
+        // dying worker thread runs its uncaught-exception handler. join() waits until the thread has fully died,
+        // handler included.
+        for (Thread thread : threads) {
+            thread.join(TimeUnit.SECONDS.toMillis(10));
+            assertThat(thread.isAlive()).as("dispatcher thread %s still running", thread).isFalse();
+        }
         return uncaught;
     }
 
