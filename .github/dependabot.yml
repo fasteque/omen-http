@@ -1,0 +1,26 @@
+version: 2
+updates:
+  # Libraries in gradle/libs.versions.toml, settings plugins, and the Gradle wrapper (root build), plus the plugins
+  # build-logic depends on. build-logic is a separate included build, so it is listed explicitly.
+  - package-ecosystem: gradle
+    directories:
+      - "/"
+      - "/build-logic"
+    schedule:
+      interval: weekly
+    groups:
+      # Minor and patch updates share one pull request; major updates are not grouped and get one each.
+      gradle-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      github-actions-minor-and-patch:
+        update-types:
+          - minor
+          - patch
