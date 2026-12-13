@@ -19,7 +19,7 @@ Add one artifact: `omen-okhttp` for OkHttp, Retrofit and OpenAPI-generated clien
 Gradle (Kotlin DSL):
 
 ```kotlin
-implementation("ch.fasteque.omen:omen-okhttp:0.2.0") // or omen-spring, or omen-core
+implementation("ch.fasteque.omen:omen-okhttp:0.3.0") // or omen-spring, or omen-core
 ```
 
 Maven:
@@ -28,7 +28,7 @@ Maven:
 <dependency>
     <groupId>ch.fasteque.omen</groupId>
     <artifactId>omen-okhttp</artifactId> <!-- or omen-spring, omen-core -->
-    <version>0.2.0</version>
+    <version>0.3.0</version>
 </dependency>
 ```
 
@@ -87,7 +87,7 @@ For a runnable example, see [omen-demo](https://github.com/fasteque/omen-demo).
 ## Spring Boot
 
 ```kotlin
-implementation("ch.fasteque.omen:omen-spring-boot-starter:0.2.0")
+implementation("ch.fasteque.omen:omen-spring-boot-starter:0.3.0")
 ```
 
 The starter creates an `Omen` bean and registers it on every `RestClient`, `RestTemplate` and `WebClient` built from Spring Boot's builders (`RestClient.Builder`, `RestTemplateBuilder`, `WebClient.Builder`). With no configuration it runs the deprecation preset. Everything else is set in `application.yml`; your IDE completes the `omen.*` keys:
@@ -123,8 +123,6 @@ A branch sets one condition (`present`, `equals`, `matches`, `date-within`, `dat
 - Only clients built from Spring Boot's builders are covered. For OkHttp, register `new OmenInterceptor(omen)` with the `Omen` bean yourself. For Spring clients built another way, register the adapters from [Quick start](#quick-start). If you already register Omen's adapters on Spring Boot's builders by hand, remove that code when you add the starter, or each response is evaluated twice.
 
 ## Metrics
-
-> New in 0.3.0, not released yet.
 
 `omen-micrometer` counts every rule match in Micrometer, so you can graph and alert on how often your application still calls a deprecated or rate-limited API. It does not bring Micrometer with it: it uses the version your application already has.
 
