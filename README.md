@@ -116,6 +116,8 @@ omen:
 
 A branch sets one condition (`present`, `equals`, `matches`, `date-within`, `date-in-past` or `below`), a `level`, and `once: false` to warn on every response. An invalid rule stops the application at startup with a message naming the property.
 
+`matches` is a full match on the header value, like `whenMatches` (see [Custom rules](#custom-rules)).
+
 - `NoticeListener` beans receive every notice, in `@Order` order.
 - To configure Omen in code instead, define your own `Omen` bean. The starter then uses it as-is and ignores the `omen.*` properties. With several `Omen` beans, mark one `@Primary`.
 - `omen.enabled=false` switches the starter off.
