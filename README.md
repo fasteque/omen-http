@@ -34,6 +34,8 @@ Maven:
 
 `omen-okhttp` depends on OkHttp 5. `omen-spring` does not bring Spring with it: it uses the Spring version your application already has.
 
+In a Spring Boot 4 application, add `omen-spring-boot-starter` instead: it configures Omen from `application.yml` and registers it on your clients, with no code (see [Spring Boot](#spring-boot)).
+
 ## Quick start
 
 Build one `Omen` instance and register it with your client.
@@ -81,6 +83,43 @@ WebClient webClient = WebClient.builder()
 Notices are logged through `System.Logger` (logger `ch.fasteque.omen`), so they reach SLF4J or Log4j when a bridge is on the classpath. To handle them in code as well, register a listener with `.listener(notice -> ...)` on the builder (see [Custom rules](#custom-rules)).
 
 For a runnable example, see [omen-demo](https://github.com/fasteque/omen-demo).
+
+## Spring Boot
+
+> `omen-spring-boot-starter` is new in 0.2.0, which is not released yet. Until then, build from source.
+
+```kotlin
+implementation("ch.fasteque.omen:omen-spring-boot-starter:0.2.0")
+```
+
+The starter creates an `Omen` bean and registers it on every `RestClient`, `RestTemplate` and `WebClient` built from Spring Boot's builders (`RestClient.Builder`, `RestTemplateBuilder`, `WebClient.Builder`). With no configuration it runs the deprecation preset. Everything else is set in `application.yml`; your IDE completes the `omen.*` keys:
+
+```yaml
+omen:
+  deprecation:
+    sunset-within: 60d     # ERROR from 60 days before the Sunset date (default 30d)
+  rate-limit:
+    enabled: true          # off by default: it warns on every response below the threshold
+    below: 50
+    once: true             # warn once per endpoint instead
+  strict:
+    enabled: false         # set to true in tests: a WARN or ERROR notice fails the call
+  rules:
+    retirement:            # the rule id
+      header: X-Api-Retirement
+      branches:            # the first branch that matches wins
+        - date-within: 14d
+          level: error
+        - present: true
+          level: info
+```
+
+A branch sets one condition (`present`, `equals`, `matches`, `date-within`, `date-in-past` or `below`), a `level`, and `once: false` to warn on every response. An invalid rule stops the application at startup with a message naming the property.
+
+- `NoticeListener` beans receive every notice, in `@Order` order.
+- To configure Omen in code instead, define your own `Omen` bean. The starter then uses it as-is and ignores the `omen.*` properties. With several `Omen` beans, mark one `@Primary`.
+- `omen.enabled=false` switches the starter off.
+- Only clients built from Spring Boot's builders are covered. For OkHttp, register `new OmenInterceptor(omen)` with the `Omen` bean yourself. For Spring clients built another way, register the adapters from [Quick start](#quick-start). If you already register Omen's adapters on Spring Boot's builders by hand, remove that code when you add the starter, or each response is evaluated twice.
 
 ## Presets
 
@@ -158,6 +197,7 @@ Every exception carries the notices that caused it (`notices()`).
 - Java 17 or newer.
 - `omen-okhttp`: OkHttp 5.
 - `omen-spring`: Spring Framework 7. `RestClient` and `RestTemplate` need only `spring-web`; `WebClient` also needs `spring-webflux`.
+- `omen-spring-boot-starter`: Spring Boot 4.
 
 ## License
 

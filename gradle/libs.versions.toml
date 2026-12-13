@@ -4,6 +4,8 @@ assertj = "3.27.7"
 okhttp = "5.5.1"
 spring = "7.1.0"
 hamcrest = "3.0"
+spring-boot = "4.2.0"
+snakeyaml = "2.7"
 
 [libraries]
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
@@ -17,3 +19,11 @@ spring-web = { module = "org.springframework:spring-web", version.ref = "spring"
 spring-webflux = { module = "org.springframework:spring-webflux", version.ref = "spring" }
 spring-test = { module = "org.springframework:spring-test", version.ref = "spring" }
 hamcrest = { module = "org.hamcrest:hamcrest", version.ref = "hamcrest" }
+spring-boot-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure", version.ref = "spring-boot" }
+spring-boot-restclient = { module = "org.springframework.boot:spring-boot-restclient", version.ref = "spring-boot" }
+spring-boot-webclient = { module = "org.springframework.boot:spring-boot-webclient", version.ref = "spring-boot" }
+spring-boot-configuration-processor = { module = "org.springframework.boot:spring-boot-configuration-processor", version.ref = "spring-boot" }
+spring-boot-autoconfigure-processor = { module = "org.springframework.boot:spring-boot-autoconfigure-processor", version.ref = "spring-boot" }
+spring-boot-test = { module = "org.springframework.boot:spring-boot-test", version.ref = "spring-boot" }
+spring-boot-configuration-metadata = { module = "org.springframework.boot:spring-boot-configuration-metadata", version.ref = "spring-boot" }
+snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }

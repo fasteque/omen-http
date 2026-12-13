@@ -1,0 +1,32 @@
+{
+  "properties": [
+    {
+      "name": "omen.deprecation.sunset-within",
+      "defaultValue": "30d"
+    },
+    {
+      "name": "omen.rate-limit.below",
+      "defaultValue": 10
+    }
+  ],
+  "hints": [
+    {
+      "name": "omen.strict.minimum-level",
+      "values": [
+        {"value": "debug"},
+        {"value": "info"},
+        {"value": "warn"},
+        {"value": "error"}
+      ]
+    },
+    {
+      "name": "omen.rate-limit.level",
+      "values": [
+        {"value": "debug"},
+        {"value": "info"},
+        {"value": "warn"},
+        {"value": "error"}
+      ]
+    }
+  ]
+}
