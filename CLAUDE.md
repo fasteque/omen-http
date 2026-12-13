@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+## Git
+
+- In this repository, commit directly to `main`. Do not create branches unless asked.
+
 ## OpenSpec
 
 - When archiving an OpenSpec change that adds a module, also update the Purpose paragraph of
