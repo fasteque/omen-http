@@ -1,6 +1,7 @@
 package ch.fasteque.omen.spring.boot;
 
 import static ch.fasteque.omen.spring.boot.TestResponses.evaluate;
+import static ch.fasteque.omen.spring.boot.TestResponses.httpDateInDays;
 import static ch.fasteque.omen.spring.boot.TestResponses.response;
 import static ch.fasteque.omen.spring.boot.TestResponses.starterOnly;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -11,19 +12,12 @@ import ch.fasteque.omen.Omen;
 import ch.fasteque.omen.ResponseInfo;
 import ch.fasteque.omen.Rule;
 import java.time.Duration;
-import java.time.ZoneOffset;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 
 /** spring-boot-starter spec: custom rules from properties. */
 class RulePropertiesTest {
-
-    private static String httpDateInDays(int days) {
-        return DateTimeFormatter.RFC_1123_DATE_TIME.format(ZonedDateTime.now(ZoneOffset.UTC).plusDays(days));
-    }
 
     @Test
     void escalatingBranches() {

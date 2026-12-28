@@ -1,6 +1,7 @@
 package ch.fasteque.omen.spring.boot;
 
 import static ch.fasteque.omen.spring.boot.TestResponses.evaluate;
+import static ch.fasteque.omen.spring.boot.TestResponses.httpDateInDays;
 import static ch.fasteque.omen.spring.boot.TestResponses.starterOnly;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -9,9 +10,6 @@ import ch.fasteque.omen.Level;
 import ch.fasteque.omen.Notice;
 import ch.fasteque.omen.NoticeListener;
 import ch.fasteque.omen.OmenStrictModeException;
-import java.time.ZoneOffset;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Handler;
@@ -21,10 +19,6 @@ import org.junit.jupiter.api.Test;
 
 /** spring-boot-starter spec: presets configured from properties, strict mode and logging from properties. */
 class PresetPropertiesTest {
-
-    private static String httpDateInDays(int days) {
-        return DateTimeFormatter.RFC_1123_DATE_TIME.format(ZonedDateTime.now(ZoneOffset.UTC).plusDays(days));
-    }
 
     @Test
     void deprecationPresetOff() {
